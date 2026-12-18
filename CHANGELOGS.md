@@ -2,6 +2,26 @@
 
 Record a dated entry for every change set, including documentation-only updates. Keep previous entries and record actual verification results.
 
+## 2026-12-18 - Phase 4: Application use cases, infrastructure adapters, and presentation split
+
+### Changes
+
+* Added inner-boundary port contracts in `src/application/ports.js` and application use cases in `src/application/useCases/` for query execution, linting, autocomplete, editor tabs, workspace folders, result preparation, practice checking, schema helpers, and table-builder actions.
+* Added `src/application/content.js` re-exports and moved the default editor SQL into `src/domain/content/defaultSql.js`.
+* Added infrastructure adapters for the in-memory database factory, clipboard access, and `.sql` file export, injecting browser globals for deterministic testing.
+* Split `src/App.jsx` into a thin composition root wiring adapters and use cases into presentation components and hooks under `src/presentation/components/` and `src/presentation/hooks/`.
+* Extracted shared `useCodeEditor` keyboard, autocomplete, and bracket behavior for the main editor and Practice tab; added `useIsMobile`, `useSidebarResize`, and `useResultsResize` hooks.
+* Fixed editor tab renaming to target the tab that was double-clicked rather than the active tab, and removed the remaining keydown-effect lint warning by syncing the run handler through a ref.
+* Added use-case and adapter unit tests plus app integration tests covering query execution/errors, lint debounce, tab management, workspace folders and reset, result sorting/chart fallback/panel toggle, Table Builder, Practice, Cookbook, and ER Diagram flows.
+
+### Verification
+
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (23 test files, 90 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `npm run preview` smoke check; `GET http://127.0.0.1:4173/sql-codelab/` returned HTTP 200 with the built app shell.
+* Passed: `git diff --check` and `git diff --cached --check`.
+
 ## 2026-12-18 - Phase 3: Domain layer extraction and unit tests
 
 ### Changes
