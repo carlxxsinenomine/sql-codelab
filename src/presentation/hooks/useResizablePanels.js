@@ -1,15 +1,16 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback } from 'react';
+import { useAppStore } from '../state/appStoreContext.js';
 
-function useSidebarResize(initialWidth = 210) {
-  const [sidebarWidth, setSidebarWidth] = useState(initialWidth);
-  const sidebarDrag = useRef(null);
+function useSidebarResize() {
+  const sidebarWidth = useAppStore(state => state.sidebarWidth);
+  const setSidebarWidth = useAppStore(state => state.setSidebarWidth);
 
   const startSidebarDrag = useCallback((e) => {
     e.preventDefault();
-    sidebarDrag.current = { startX: e.clientX, startW: sidebarWidth };
+    const drag = { startX: e.clientX, startW: sidebarWidth };
     const onMove = (ev) => {
-      const delta = ev.clientX - sidebarDrag.current.startX;
-      setSidebarWidth(Math.max(140, Math.min(400, sidebarDrag.current.startW + delta)));
+      const delta = ev.clientX - drag.startX;
+      setSidebarWidth(Math.max(140, Math.min(400, drag.startW + delta)));
     };
     const onUp = () => {
       window.removeEventListener('mousemove', onMove);
@@ -17,25 +18,25 @@ function useSidebarResize(initialWidth = 210) {
     };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-  }, [sidebarWidth]);
+  }, [sidebarWidth, setSidebarWidth]);
 
   return { sidebarWidth, startSidebarDrag };
 }
 
-function useResultsResize(initialHeight = 42) {
-  const [resultsHeight, setResultsHeight] = useState(initialHeight);
-  const resultsDrag = useRef(null);
+function useResultsResize() {
+  const resultsHeight = useAppStore(state => state.resultsHeight);
+  const setResultsHeight = useAppStore(state => state.setResultsHeight);
 
   const startResultsDrag = useCallback((e) => {
     e.preventDefault();
     const container = e.currentTarget.closest('[data-editor-container]');
     if (!container) return;
     const totalH = container.getBoundingClientRect().height;
-    resultsDrag.current = { startY: e.clientY, startPct: resultsHeight, totalH };
+    const drag = { startY: e.clientY, startPct: resultsHeight, totalH };
     const onMove = (ev) => {
-      const delta = ev.clientY - resultsDrag.current.startY;
-      const deltaPct = (delta / resultsDrag.current.totalH) * 100;
-      setResultsHeight(Math.max(15, Math.min(75, resultsDrag.current.startPct - deltaPct)));
+      const delta = ev.clientY - drag.startY;
+      const deltaPct = (delta / drag.totalH) * 100;
+      setResultsHeight(Math.max(15, Math.min(75, drag.startPct - deltaPct)));
     };
     const onUp = () => {
       window.removeEventListener('mousemove', onMove);
@@ -43,7 +44,7 @@ function useResultsResize(initialHeight = 42) {
     };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-  }, [resultsHeight]);
+  }, [resultsHeight, setResultsHeight]);
 
   return { resultsHeight, startResultsDrag };
 }

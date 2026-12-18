@@ -315,13 +315,16 @@ function createAppStore({
     setCookSidebarOpen(cookSidebarOpen) {
       set({ cookSidebarOpen: Boolean(cookSidebarOpen) });
     },
-    copySnippet(snippetSql, id) {
+    copyText(text) {
       try {
-        const result = clipboard?.writeText?.(snippetSql);
+        const result = clipboard?.writeText?.(text);
         if (result && typeof result.catch === 'function') result.catch(() => {});
       } catch {
         // Clipboard failures should not block the UI.
       }
+    },
+    copySnippet(snippetSql, id) {
+      get().copyText(snippetSql);
       if (copiedTimer) clearTimeout(copiedTimer);
       set({ copiedSnippet: id });
       copiedTimer = setTimeout(() => {

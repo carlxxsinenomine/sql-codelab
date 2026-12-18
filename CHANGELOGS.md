@@ -2,6 +2,24 @@
 
 Record a dated entry for every change set, including documentation-only updates. Keep previous entries and record actual verification results.
 
+## 2026-12-18 - State management Phase 2: Wire app-level state into Zustand
+
+### Changes
+
+* Rewired `src/App.jsx` into a composition root that creates the Zustand store with the in-memory database, clipboard, file-export, and `localStorage` persistence adapters, then provides it through `AppStoreProvider`.
+* Migrated active tab, editor tabs and active SQL, results/lint state, workspace folders/databases, cookbook category/sidebar state, results view/sorting, clipboard snippet feedback, and shared UI state to store selectors and actions.
+* Updated `useSidebarResize` and `useResultsResize` to read and update persisted layout dimensions through the store.
+* Added a store `copyText` action for Table Builder clipboard use and kept feature-tab local state unchanged for the next phase.
+* Added `src/test/App.statePersistence.test.jsx` covering browser-reload restoration of editor tabs/SQL/results visibility, active app tab/sidebar/cookbook category, workspace folders, and modified database contents.
+* Updated `src/test/setup.js` to clear `localStorage` between tests.
+
+### Verification
+
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (27 test files, 116 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `git diff --check` and `git diff --cached --check`.
+
 ## 2026-12-18 - State management Phase 1: Zustand store foundation and persistence adapters
 
 ### Changes

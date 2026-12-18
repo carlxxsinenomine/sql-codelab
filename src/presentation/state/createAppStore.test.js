@@ -220,6 +220,8 @@ describe('createAppStore', () => {
       store.getState().setCookSidebarOpen(true);
       expect(store.getState().cookSidebarOpen).toBe(true);
 
+      store.getState().copyText('SELECT 2;');
+      expect(clipboard.writeText).toHaveBeenCalledWith('SELECT 2;');
       store.getState().copySnippet('SELECT 1;', 'basics-0');
       expect(clipboard.writeText).toHaveBeenCalledWith('SELECT 1;');
       expect(store.getState().copiedSnippet).toBe('basics-0');
