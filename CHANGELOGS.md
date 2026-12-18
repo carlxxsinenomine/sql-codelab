@@ -2,6 +2,22 @@
 
 Record a dated entry for every change set, including documentation-only updates. Keep previous entries and record actual verification results.
 
+## 2026-12-18 - Phase 3: Domain layer extraction and unit tests
+
+### Changes
+
+* Extracted the SQL tokenizer, keywords/functions, parser, in-memory database engine, and linter into `src/domain/sql/`.
+* Extracted pure content and rules into `src/domain/content/`, `src/domain/schema/`, `src/domain/results/`, and `src/domain/tableBuilder.js`: cookbook data, practice problems, relationship/type inference, chart config, row sorting, and table-builder SQL generation.
+* Moved syntax highlighting and theme tokens into `src/presentation/highlight.js` and `src/presentation/theme.js`, keeping `src/App.jsx` wired to the extracted modules without changing UI behavior.
+* Added 33 domain/presentation unit tests covering tokenization, parsing, SQL execution and errors, DML/DDL, joins, aggregation, linting, relationship inference, chart preparation, sorting, table-builder SQL, and highlighting.
+
+### Verification
+
+* Passed: `npm run test:run` (10 test files, 35 tests passed).
+* Passed: `npm run lint` (0 errors; 1 exhaustive-deps warning for `run` in the keydown effect remains).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `git diff --check` and `git diff --cached --check`.
+
 ## 2026-12-18 - Phase 2: Test and verification tooling foundation
 
 ### Changes
