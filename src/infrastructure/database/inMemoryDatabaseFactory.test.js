@@ -22,4 +22,17 @@ describe('createInMemoryDatabase', () => {
     db.reset();
     expect(db.getTables().employees.rows).toHaveLength(10);
   });
+
+  it('serializes and restores database state', () => {
+    const db = createInMemoryDatabase();
+    db.run('CREATE TABLE notes (id INT); INSERT INTO notes VALUES (7);');
+    const snapshot = db.serialize();
+
+    const restored = createInMemoryDatabase({ seeded: false });
+    restored.restore(snapshot);
+
+    expect(restored.getTables().notes.rows).toEqual([[7]]);
+    expect(restored.getTables().employees.rows).toHaveLength(10);
+    expect(restored.getTables()).not.toBe(snapshot);
+  });
 });

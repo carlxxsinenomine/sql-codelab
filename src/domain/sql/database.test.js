@@ -105,4 +105,18 @@ describe('Database engine', () => {
     db.seed()
     expect(db.tables.employees.rows).toHaveLength(10)
   })
+
+  it('exports and imports isolated table snapshots', () => {
+    const db = new Database()
+    db.run('DELETE FROM employees;')
+    const snapshot = db.exportTables()
+
+    const restored = new Database()
+    restored.importTables(snapshot)
+    expect(restored.tables.employees.rows).toHaveLength(0)
+
+    snapshot.employees.rows.push([999, 'Mutation', 1, 1, '2026-01-01'])
+    expect(restored.tables.employees.rows).toHaveLength(0)
+    expect(() => restored.importTables(null)).toThrow('Invalid database snapshot')
+  })
 })

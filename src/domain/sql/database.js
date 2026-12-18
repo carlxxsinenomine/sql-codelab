@@ -12,6 +12,17 @@ class Database {
     };
   }
 
+  exportTables(){
+    return JSON.parse(JSON.stringify(this.tables));
+  }
+
+  importTables(tables){
+    if(!tables||typeof tables!=='object'||Array.isArray(tables)){
+      throw new Error('Invalid database snapshot');
+    }
+    this.tables=JSON.parse(JSON.stringify(tables));
+  }
+
   run(sql){
     return sql.split(';').map(s=>s.trim()).filter(Boolean).map(s=>{
       const ast=new SQLParser(tokenize(s)).stmt();return this.exec(ast);

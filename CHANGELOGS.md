@@ -2,6 +2,24 @@
 
 Record a dated entry for every change set, including documentation-only updates. Keep previous entries and record actual verification results.
 
+## 2026-12-18 - State management Phase 1: Zustand store foundation and persistence adapters
+
+### Changes
+
+* Installed `zustand` and added a framework-independent store factory in `src/presentation/state/createAppStore.js` with centralized state, selectors, actions, hydration, and persistence subscription.
+* Added JSON-safe state serialization in `src/presentation/state/persistence.js`, converting `Set` values to arrays and workspace database adapters to table snapshots while omitting ephemeral rename/copy feedback state.
+* Added `src/presentation/state/appStoreContext.js` and `src/presentation/state/AppStoreProvider.jsx` so components can consume the store through injected context.
+* Added database snapshot support (`exportTables`/`importTables` in the domain engine and `serialize`/`restore` on the in-memory database adapter) and documented the `StatePersistencePort` contract in `src/application/ports.js`.
+* Added a best-effort `localStorage` persistence gateway in `src/infrastructure/browser/localStorageGateway.js` with injectable storage/key and graceful failure handling.
+* Added unit tests for store actions, selectors, serialization/restoration, malformed-state fallback, database snapshots, and the storage gateway.
+
+### Verification
+
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (26 test files, 113 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `git diff --check` and `git diff --cached --check`.
+
 ## 2026-12-18 - Repository hygiene: ignore local opencode.json config
 
 ### Changes
