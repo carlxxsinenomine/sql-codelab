@@ -2,6 +2,23 @@
 
 Record a dated entry for every change set, including documentation-only updates. Keep previous entries and record actual verification results.
 
+## 2026-12-18 - Phase 5: Regression tests, documentation refresh, and final verification
+
+### Changes
+
+* Added `src/test/App.editorInteractions.test.jsx` with regression coverage for Ctrl+Enter execution, autocomplete Tab/Escape/arrow-key interactions, bracket auto-closing/skipping/wrapping/smart deletion, Tab and Enter indentation, Practice-tab Ctrl+Enter, `.sql` export downloads, and workspace database isolation.
+* Extended `src/test/setup.js` with deterministic `requestAnimationFrame` and object-URL fallbacks for jsdom.
+* Updated `README.md` to document the current feature set (workspace databases, Table Builder, ER Diagram, Practice, testing commands, Clean Architecture layout, deployment flow) and removed inaccurate claims.
+* Reconciled `AGENTS.md` test-location guidance and verification commands with the implemented layout and npm scripts.
+
+### Verification
+
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (24 test files, 98 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `npm run preview` smoke check; `GET http://127.0.0.1:4173/sql-codelab/` returned HTTP 200.
+* Passed: `git diff --check` and `git diff --cached --check`.
+
 ## 2026-12-18 - Phase 4: Application use cases, infrastructure adapters, and presentation split
 
 ### Changes

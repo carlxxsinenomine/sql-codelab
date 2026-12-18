@@ -1,59 +1,79 @@
 # SQL Codelab
 
-SQL Codelab is an interactive SQL learning and practice platform built with React and Vite. It provides a full-featured SQL editor with syntax highlighting, autocomplete, a built-in database engine, and an extensive cookbook of SQL examples.
+SQL Codelab is an interactive SQL learning and practice platform built with React and Vite. It provides a full-featured SQL editor with syntax highlighting, autocomplete, a built-in in-memory database engine, a visual table builder, an ER diagram, practice exercises, and a cookbook of SQL examples.
 
 ## Overview
 
-SQL Codelab allows users to write, execute, and learn SQL queries in a browser-based environment. It includes an in-memory database with sample data (employees, departments, products, orders), real-time syntax checking, and result visualization in multiple formats.
+SQL Codelab lets users write, execute, and learn SQL entirely in the browser. It includes an in-memory database with sample data (`employees`, `departments`, `products`, `orders`), multiple workspace databases, real-time syntax checking, and result visualization in table, bar chart, and pie chart formats. No backend is required.
 
 ## Features
 
 ### SQL Editor
 - Multi-tab editor for managing multiple queries
 - Real-time syntax highlighting with color-coded tokens
-- Line numbers with click-to-navigate support
+- Line number gutter
 - Smart indentation on Enter with bracket-aware nesting detection
 - Autocomplete suggestions for SQL keywords, functions, tables, and columns
-- Bracket auto-closing and auto-deletion
-- Smart bracket exit (skip closing bracket if already present)
+- Bracket auto-closing, wrapping selected text, skipping existing closing brackets, and smart pair deletion
 - Tab key for 2-space indentation
 - Customizable tab naming and renaming with double-click
+- Run, Reset, Clear, and Export `.sql` actions
+- Ctrl+Enter (Cmd+Enter on macOS) to run the active query
 
 ### Code Intelligence
-- Real-time linting and error detection
+- Debounced real-time linting and error detection
+- Lint diagnostics panel and status-bar problem count
 - Autocomplete dropdown positioned below the current line
-- Smart suggestions that filter based on context
-- Support for SQL keywords, built-in functions, table names, and column names
+- Keyboard navigation with arrow keys, Tab/Enter to accept, and Escape to dismiss
+- Suggestions for SQL keywords, built-in functions, table names, and column names
 
 ### Database Engine
-- In-memory SQLite-like database with full SQL support
-- Sample data: employees, departments, products, orders tables
-- Support for complex SQL operations: SELECT, INSERT, UPDATE, DELETE, CREATE, DROP
-- Advanced features: JOINs (INNER, LEFT, RIGHT, FULL, CROSS), GROUP BY, HAVING, ORDER BY, DISTINCT
-- Expression evaluation: arithmetic, string concatenation, comparison, boolean logic
-- Aggregate functions: COUNT, SUM, AVG, MIN, MAX
-- String functions: UPPER, LOWER, LENGTH, SUBSTR, TRIM, REPLACE, CONCAT
-- Date functions: NOW, YEAR, MONTH, DAY
-- Special functions: COALESCE, NULLIF, CAST, ISNULL, NVL
-- CASE expressions for conditional logic
-- Reset database to sample data at any time
+- In-memory SQL engine with no backend dependency
+- Seeded sample data: `employees`, `departments`, `products`, `orders`
+- Multiple statements per editor run
+- `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE TABLE`, and `DROP TABLE`
+- Joins with `ON` conditions, including `LEFT JOIN` for unmatched left rows
+- `GROUP BY`, `HAVING`, `ORDER BY`, `DISTINCT`, `LIMIT`, and `OFFSET` (including MySQL-style `LIMIT offset, count`)
+- Expressions: arithmetic, string concatenation, comparisons, boolean logic, `IS NULL`, `IN`, `LIKE`, `BETWEEN`, `CASE`
+- Aggregate functions: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`
+- String, date, and utility functions such as `UPPER`, `LOWER`, `LENGTH`, `SUBSTR`, `TRIM`, `REPLACE`, `CONCAT`, `ROUND`, `COALESCE`, `NULLIF`, `NOW`, `YEAR`, `MONTH`, `DAY`
+- Multiple `DROP TABLE` names in one statement
+- Reset the active database to its initial state
+
+### Workspace Databases
+- Explorer sidebar with multiple database folders
+- Seeded `Default DB` plus new empty databases created from the Explorer
+- Rename folders with double-click, delete folders (keeping at least one), and switch the active database
+- Independent table state per workspace folder
+- `Reset Active DB` restores the active folder's seed data
 
 ### Results Panel
-- Table view with sortable columns (click header to sort ascending/descending)
+- Table view with sortable columns (click a header to toggle ascending/descending)
 - Row and column count display
-- Row number column for easy reference
-- Resizable results panel with drag-to-adjust height
+- Row number column
+- Resizable and closable results panel
 - Multi-format visualization: table, bar chart, pie chart
-- Color-coded data types (numbers in green, nulls in gray italics)
+- Fallback message when a result has no numeric columns for charts
+- Color-coded cells (numbers in green, nulls in gray italics)
 - Execution messages and error reporting
 
-### Schema Browser
-- Collapsible sidebar showing all tables and their columns
-- Quick reference for available tables and column names
-- Table row count indicator
-- Resizable sidebar with drag-to-adjust width
-- Toggle to show/hide sidebar
-- Database reset button to restore sample data
+### Table Builder
+- Visual column editor with name, type, length, default value, nullable, index, auto-increment, and comment fields
+- Add, remove, and reorder columns
+- Live `CREATE TABLE` SQL preview
+- Copy SQL, Send to Editor, and Run actions
+
+### ER Diagram
+- Table boxes with column names, inferred types, and `PK`/`FK` markers
+- Automatic relationship detection from `*_id` foreign-key columns
+- Draggable table positioning
+- Relationship lines and legend
+
+### Practice
+- Categorized SQL practice problems with difficulty, tags, hints, and solutions
+- Run and Check actions with pass/fail feedback
+- Completed-problem tracking
+- Schema reference panel and previous/next problem navigation
 
 ### SQL Cookbook
 - Categorized examples across 8 categories:
@@ -65,18 +85,15 @@ SQL Codelab allows users to write, execute, and learn SQL queries in a browser-b
   - DDL: CREATE TABLE, DROP TABLE, INSERT INTO, multi-row inserts
   - DML: UPDATE rows, DELETE rows, conditional updates with CASE
   - Advanced: CASE expressions, string aggregation patterns, NULL handling, function chaining
-- Copy-to-clipboard functionality for all examples
-- Formatted SQL with proper indentation
-- Hover feedback for easy discovery
+- Copy-to-clipboard and load-into-editor actions for examples
+- Syntax-highlighted SQL previews
 
 ### Export
-- Export queries as .sql files
-- Download current editor content for external use
+- Export the active editor content as a `.sql` file
 
 ### User Interface
-- Dark theme optimized for long coding sessions
-- Responsive layout with flexible panels
-- Smooth animations and transitions
+- Dark VS Code-style theme optimized for long coding sessions
+- Responsive layout with resizable panels and mobile-friendly tabs
 - Color-coded syntax highlighting:
   - Keywords: Blue
   - Functions: Yellow
@@ -86,42 +103,64 @@ SQL Codelab allows users to write, execute, and learn SQL queries in a browser-b
   - Operators: Light gray
   - Identifiers: Light blue
   - Punctuation: Dark gray
-- Intuitive navigation with tab switching
 
 ## Keyboard Shortcuts
 
 - Ctrl+Enter (Cmd+Enter on macOS): Execute query
-- Tab: Insert 2-space indent
-- Enter: Auto-indent with bracket awareness
-- Backspace/Delete: Smart bracket deletion with matching pair removal
+- Tab: Insert 2-space indent (or accept an open autocomplete suggestion)
+- Enter: Auto-indent with bracket awareness (or accept an open autocomplete suggestion)
+- Backspace/Delete: Smart bracket pair deletion
 - ArrowUp/ArrowDown: Navigate autocomplete suggestions
 - Escape: Close autocomplete dropdown
-- Tab/Enter: Accept autocomplete suggestion
-- Double-click: Rename editor tab
+- Double-click: Rename editor tab or workspace folder
 
 ## Project Structure
 
 ```
 sql-codelab/
 ├── src/
-│   ├── App.jsx          Main component with full SQL editor implementation
-│   ├── App.css          Styles for the application
-│   ├── main.jsx         React entry point
-│   ├── index.css        Global styles
-│   └── assets/          Static assets
-├── public/              Public assets
-├── index.html           HTML entry point
-├── package.json         Project dependencies
-├── vite.config.js       Vite configuration
-└── eslint.config.js     ESLint configuration
+│   ├── App.jsx              Composition root wiring adapters and use cases into the UI
+│   ├── main.jsx             React entry point
+│   ├── index.css            Global styles
+│   ├── App.css              Application styles
+│   ├── domain/              Framework-independent SQL language and business rules
+│   │   ├── sql/             Keywords, tokenizer, parser, database engine, linter
+│   │   ├── content/         Cookbook, practice problems, default SQL
+│   │   ├── results/         Result sorting and chart preparation helpers
+│   │   ├── schema/          Relationship detection and column type inference
+│   │   └── tableBuilder.js  CREATE TABLE SQL generation
+│   ├── application/         Use cases and inner-boundary contracts
+│   │   ├── ports.js         Database, clipboard, and file-export port contracts
+│   │   ├── content.js       Content re-exports
+│   │   └── useCases/        Query execution, linting, autocomplete, tabs, workspace, etc.
+│   ├── infrastructure/      Concrete browser and database adapters
+│   │   ├── database/        In-memory database factory
+│   │   └── browser/         Clipboard and `.sql` file-export gateways
+│   ├── presentation/        React UI, hooks, highlighting, and theme tokens
+│   │   ├── components/      Header, sidebar, editor, results, tabs, and feature views
+│   │   ├── hooks/           Shared editor, mobile, and resizable-panel hooks
+│   │   ├── highlight.js     SQL syntax highlighter
+│   │   └── theme.js         Theme constants
+│   └── test/                Shared test setup and app-level integration tests
+├── public/                  Public assets
+├── index.html               HTML entry point
+├── package.json             Dependencies and scripts
+├── vite.config.js           Vite configuration (`base: '/sql-codelab/'`)
+├── vitest.config.js         Vitest configuration (jsdom + React Testing Library)
+├── eslint.config.js         ESLint configuration
+├── AGENTS.md                Repository workflow and architecture standards
+├── CHANGELOGS.md            Dated change log with verification results
+└── PROGRESS.md              Task plan, status, and verification tracking
 ```
 
 ## Technology Stack
 
-- React: UI framework
-- Vite: Build tool and development server
+- React 19: UI framework
+- Vite 8: Build tool and development server
 - Recharts: Chart visualization library
 - JavaScript: Core language (ES2020+)
+- Vitest, React Testing Library, and jsdom: Automated testing
+- ESLint 9: Linting
 
 ## Installation
 
@@ -141,19 +180,57 @@ npm install
 npm run dev
 ```
 
-4. Open your browser and navigate to the URL shown in the terminal (typically http://localhost:5173)
+4. Open your browser and navigate to the URL shown in the terminal (typically http://localhost:5173/sql-codelab/)
 
-## Building for Production
+## Building and Deploying
 
-Build optimized bundle:
+Build an optimized bundle:
 ```bash
 npm run build
 ```
 
-Preview production build:
+Preview the production build:
 ```bash
 npm run preview
 ```
+
+Deploy to GitHub Pages (uses the existing `gh-pages` flow):
+```bash
+npm run deploy
+```
+
+## Verification and Testing
+
+Run ESLint:
+```bash
+npm run lint
+```
+
+Run the test suite once:
+```bash
+npm run test:run
+```
+
+Run tests in watch mode:
+```bash
+npm run test
+```
+
+Run tests with coverage:
+```bash
+npm run test:coverage
+```
+
+The suite includes domain unit tests alongside modules, application use-case and infrastructure adapter tests, and React Testing Library integration tests under `src/test/`.
+
+## Architecture
+
+SQL Codelab follows Clean Architecture with dependencies pointing inward:
+
+- **Domain (`src/domain/`)** — pure SQL language and business rules: tokenizer, parser, in-memory database engine, linter, content data, result helpers, relationship detection, and table-builder SQL generation. No React, browser, or chart-library dependencies.
+- **Application (`src/application/`)** — use cases and port contracts for query execution, linting, autocomplete, editor tabs, workspace folders, practice checking, schema helpers, table-builder actions, and result preparation.
+- **Infrastructure (`src/infrastructure/`)** — concrete adapters for the in-memory database factory, clipboard access, and `.sql` downloads. Browser globals are injectable for deterministic tests.
+- **Presentation (`src/presentation/`)** — React components, hooks, syntax highlighting, and theme constants. Components render state and invoke application use cases/ports; `src/App.jsx` is the composition root.
 
 ## Core Components
 
@@ -167,43 +244,41 @@ Converts SQL input into tokens for syntax highlighting and parsing. Handles:
 - Operators and punctuation
 
 ### SQL Parser
-Full recursive descent parser supporting:
-- SELECT statements with complex expressions
+Recursive descent parser supporting:
+- SELECT statements with expressions, joins, filtering, grouping, ordering, and pagination
 - INSERT, UPDATE, DELETE, CREATE, DROP statements
 - Expression parsing with operator precedence
 - CASE expressions
 - Function calls with arguments
 - Table references with aliases
-- JOIN operations with ON conditions
 
 ### Database Engine
 In-memory SQL execution engine providing:
 - Query execution with result sets
-- Multiple result format support (rows, messages)
+- Multiple result format support (rows and messages)
 - Expression evaluation in various contexts
 - Aggregate function computation with grouping
-- Join operations with different join types
-- Data modification operations
+- Join operations with `ON` conditions
+- Data modification and table DDL operations
 
 ### Linter
 Real-time SQL validation checking for:
 - Unmatched parentheses and brackets
 - Unclosed string literals
-- Parse errors
-- Syntax violations
+- Parse errors and syntax violations
 
 ## Development Notes
 
-- The editor uses a textarea with overlay syntax highlighting for performance
+- The editor uses a textarea with an overlay syntax-highlighting layer for performance
 - Smart bracket handling prevents double-closing and enables seamless navigation
 - Auto-indentation respects bracket nesting depth
-- Suggestions dropdown auto-positions to avoid overflow
-- Results table implements virtual scrolling for efficient rendering of large result sets
+- The suggestions dropdown auto-positions to avoid overflow
 - All operations are performed in-memory with no backend required
+- Unit tests live alongside modules; shared test setup and app integration tests live under `src/test/`
 
 ## Browser Compatibility
 
-SQL Codelab works on all modern browsers that support ES2020+ JavaScript:
+SQL Codelab works on modern browsers that support ES2020+ JavaScript:
 - Chrome/Chromium 85+
 - Firefox 78+
 - Safari 14+
@@ -214,7 +289,6 @@ SQL Codelab works on all modern browsers that support ES2020+ JavaScript:
 Potential features for future versions:
 - Multi-statement transaction support
 - Query history and bookmarks
-- Custom table creation and management
 - Import/export data in CSV format
 - Query performance metrics
 - SQL query formatter

@@ -29,3 +29,16 @@ if (!navigator.clipboard) {
     configurable: true,
   })
 }
+
+if (!globalThis.requestAnimationFrame) {
+  globalThis.requestAnimationFrame = (callback) => setTimeout(() => callback(Date.now()), 0)
+  globalThis.cancelAnimationFrame = (id) => clearTimeout(id)
+}
+
+if (!URL.createObjectURL) {
+  URL.createObjectURL = () => 'blob:mock'
+}
+
+if (!URL.revokeObjectURL) {
+  URL.revokeObjectURL = () => {}
+}

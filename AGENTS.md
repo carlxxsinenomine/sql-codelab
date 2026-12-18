@@ -69,12 +69,14 @@ These requirements apply to every change request in this repository.
 * `src/application/` — use cases and inner-boundary contracts for query execution, linting, editor tabs, workspace/database folders, practice run/check, table-builder actions, and result presentation preparation.
 * `src/infrastructure/` — concrete adapters for the in-memory database and browser capabilities such as clipboard and `.sql` export/download.
 * `src/presentation/` — React components, hooks, theme constants, and interaction logic. `src/App.jsx` should remain the composition root that wires adapters and use cases into the UI.
-* Tests live alongside their modules or under `tests/`; shared test setup lives under `src/test/`. Use Vitest, React Testing Library, and jsdom.
+* Unit tests live alongside their modules; shared test setup and app-level integration tests live under `src/test/`. Use Vitest, React Testing Library, and jsdom.
 
 ### Verification commands
 
 * `npm run lint` — ESLint checks.
 * `npm run test:run` — run the automated test suite once.
+* `npm run test` — run tests in watch mode.
+* `npm run test:coverage` — run tests with a V8 coverage report.
 * `npm run build` — production Vite build.
 * `npm run dev` or `npm run preview` — startup and smoke checks for affected UI flows.
 
