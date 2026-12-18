@@ -13,7 +13,7 @@ Update this document and `CHANGELOGS.md` with every change set. Record completed
 | Phase | Scope | Completion criteria | Status |
 | --- | --- | --- | --- |
 | 1 | Create `AGENTS.md`, `CHANGELOGS.md`, and `PROGRESS.md`. | Review Markdown, pass whitespace checks, verify only the three documents are staged, record docs-only checks. | Complete |
-| 2 | Add test/verification tooling and baseline smoke test. | `npm run lint`, `npm run test:run`, and `npm run build` pass. | Pending |
+| 2 | Add test/verification tooling and baseline smoke test. | `npm run lint`, `npm run test:run`, and `npm run build` pass. | Complete |
 | 3 | Extract pure domain layer with unit tests and regression coverage. | Lint, tests, build, and smoke checks pass with unchanged UI behavior. | Pending |
 | 4 | Add application use cases, infrastructure adapters, and split presentation components. | Lint, tests, build, and manual smoke checks pass. | Pending |
 | 5 | Add remaining regression tests, update README/tracking docs, and run final verification. | All checks pass and are recorded. | Pending |
@@ -21,6 +21,7 @@ Update this document and `CHANGELOGS.md` with every change set. Record completed
 ## Completed work
 
 * Phase 1: created `AGENTS.md`, `CHANGELOGS.md`, and `PROGRESS.md` with the mandatory workflow, Clean Architecture and testing standards, repository context, and the phased implementation plan.
+* Phase 2: added Vitest/React Testing Library/jsdom tooling, test setup and smoke test, ESLint test globals, coverage ignore entry, and resolved pre-existing lint errors in `src/App.jsx`.
 
 ## Verification
 
@@ -31,14 +32,21 @@ Update this document and `CHANGELOGS.md` with every change set. Record completed
 * Passed: staged-file scope review; only `AGENTS.md`, `CHANGELOGS.md`, and `PROGRESS.md` are included.
 * Application checks: not run; this phase changes documentation only.
 
+### Phase 2
+
+* Passed: `npm run test:run` (1 test file, 2 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `npm run lint` (0 errors; 1 exhaustive-deps warning for `run` in the keydown effect remains).
+* Passed: `git diff --check` and `git diff --cached --check`.
+
 ## Remaining work
 
-* Complete Phases 2-5.
+* Complete Phases 3-5.
 
 ## Blockers
 
-* None currently; push requires GitHub credentials when publishing the task branch.
+* None.
 
 ## Next steps
 
-* Push the Phase 1 commit and start Phase 2.
+* Push the Phase 2 commit and start Phase 3 domain extraction.

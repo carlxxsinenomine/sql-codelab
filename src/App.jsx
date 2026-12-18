@@ -20,8 +20,8 @@ function tokenize(input) {
     if (/[a-zA-Z_]/.test(ch)) { let j=i; while(j<input.length&&/\w/.test(input[j]))j++; const w=input.slice(i,j),u=w.toUpperCase(); toks.push({t:SQL_KW.has(u)?'kw':SQL_FN.has(u)?'fn':'ident',v:w,s:i}); i=j; continue; }
     const two=input.slice(i,i+2);
     if(['<=','>=','!=','<>','||'].includes(two)){toks.push({t:'op',v:two,s:i});i+=2;continue;}
-    if(/[=<>+\-*\/!%]/.test(ch)){toks.push({t:'op',v:ch,s:i});i++;continue;}
-    toks.push({t:/[(),;.\[\]]/.test(ch)?'punct':'unknown',v:ch,s:i}); i++;
+    if(/[=<>+\-*/!%]/.test(ch)){toks.push({t:'op',v:ch,s:i});i++;continue;}
+    toks.push({t:/[(),;.[\]]/.test(ch)?'punct':'unknown',v:ch,s:i}); i++;
   }
   return toks;
 }
@@ -651,7 +651,9 @@ function PracticeTab({ activeDb, isMobile }) {
   const problem = PRACTICE_PROBLEMS.find(p => p.id === selectedId);
 
   // Reset when switching problems
-  useEffect(() => {
+  function selectProblem(id) {
+    if (id === selectedId) return;
+    setSelectedId(id);
     setUserSql('-- Write your SQL here\n\n');
     setResult(null);
     setExecError(null);
@@ -660,7 +662,7 @@ function PracticeTab({ activeDb, isMobile }) {
     setShowSolution(false);
     setSuggestions([]);
     setSuggAnchor(null);
-  }, [selectedId]);
+  }
 
   // Autocomplete pool — all keywords + table/col names from the DB
   const suggPool = useMemo(() => {
@@ -746,7 +748,7 @@ function PracticeTab({ activeDb, isMobile }) {
     if (cr.ok) setCompleted(c => new Set([...c, selectedId]));
   };
 
-  const onKeyDown = useCallback((e) => {
+  const onKeyDown = (e) => {
     // Suggestions navigation
     if (suggestions.length > 0) {
       if (e.key === 'ArrowDown') {
@@ -855,7 +857,7 @@ function PracticeTab({ activeDb, isMobile }) {
       setUserSql(nv);
       requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = s + 1; });
     }
-  }, [userSql, suggestions, suggSel, suggAnchor, runQuery]);
+  };
 
   const diffColor = d => d === 'Hard' ? RED : d === 'Medium' ? AMBER : GREEN;
 
@@ -883,7 +885,7 @@ function PracticeTab({ activeDb, isMobile }) {
           </div>
           <div style={{overflowY:'auto',flex:1}}>
             {PRACTICE_PROBLEMS.map((p, i) => (
-              <div key={p.id} onClick={()=>{ setSelectedId(p.id); if(isMobile)setListOpen(false); }}
+              <div key={p.id} onClick={()=>{ selectProblem(p.id); if(isMobile)setListOpen(false); }}
                 className="schema-row"
                 style={{padding:'9px 12px',cursor:'pointer',borderLeft:`2px solid ${selectedId===p.id?ACCENT:'transparent'}`,background:selectedId===p.id?`${ACCENT}15`:'transparent',transition:'background 0.1s',borderBottom:`1px solid ${BORDER}22`}}>
                 <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:3}}>
@@ -1117,10 +1119,10 @@ function PracticeTab({ activeDb, isMobile }) {
                 const prev = PRACTICE_PROBLEMS[idx - 1];
                 const next = PRACTICE_PROBLEMS[idx + 1];
                 return (<>
-                  <button onClick={()=>prev&&setSelectedId(prev.id)} disabled={!prev} className="btn-hover"
+                  <button onClick={()=>prev&&selectProblem(prev.id)} disabled={!prev} className="btn-hover"
                     style={{padding:'4px 10px',background:'transparent',border:`1px solid ${prev?BORDER:'transparent'}`,borderRadius:2,color:prev?MUTED:BORDER,fontSize:11,fontFamily:SANS,cursor:prev?'pointer':'default'}}>&#8592; Prev</button>
                   <span style={{fontSize:10,color:MUTED,fontFamily:MONO}}>{idx+1}/{PRACTICE_PROBLEMS.length}</span>
-                  <button onClick={()=>next&&setSelectedId(next.id)} disabled={!next} className="btn-hover"
+                  <button onClick={()=>next&&selectProblem(next.id)} disabled={!next} className="btn-hover"
                     style={{padding:'4px 10px',background:'transparent',border:`1px solid ${next?BORDER:'transparent'}`,borderRadius:2,color:next?MUTED:BORDER,fontSize:11,fontFamily:SANS,cursor:next?'pointer':'default'}}>Next &#8594;</button>
                 </>);
               })()}
@@ -1204,37 +1206,31 @@ const TABLE_PAD_B = 8;
 
 function ERDiagram({ schema, schemaVer }) {
   const tableNames = Object.keys(schema);
-  const [positions, setPositions] = useState(() => {
-    const pos = {};
-    const cols = Math.max(2, Math.ceil(Math.sqrt(tableNames.length)));
-    tableNames.forEach((t, i) => {
-      pos[t] = { x: 60 + (i % cols) * 310, y: 60 + Math.floor(i / cols) * 320 };
-    });
-    return pos;
-  });
+  const [positions, setPositions] = useState({});
   const [dragging, setDragging] = useState(null); // { tname, ox, oy }
   const containerRef = useRef(null);
-  const relationships = useMemo(() => detectRelationships(schema), [schemaVer]);
+  const relationships = useMemo(() => {
+    void schemaVer;
+    return detectRelationships(schema);
+  }, [schema, schemaVer]);
 
-  // Reset layout when tables change
-  useEffect(() => {
+  // Derive positions for current tables while preserving dragged positions
+  const layout = useMemo(() => {
+    void schemaVer;
     const names = Object.keys(schema);
-    setPositions(prev => {
-      const next = { ...prev };
-      const cols = Math.max(2, Math.ceil(Math.sqrt(names.length)));
-      names.forEach((t, i) => {
-        if (!next[t]) next[t] = { x: 60 + (i % cols) * 310, y: 60 + Math.floor(i / cols) * 320 };
-      });
-      Object.keys(next).forEach(k => { if (!schema[k]) delete next[k]; });
-      return next;
+    const cols = Math.max(2, Math.ceil(Math.sqrt(names.length)));
+    const next = {};
+    names.forEach((t, i) => {
+      next[t] = positions[t] || { x: 60 + (i % cols) * 310, y: 60 + Math.floor(i / cols) * 320 };
     });
-  }, [schemaVer]);
+    return next;
+  }, [schema, schemaVer, positions]);
 
   const onMouseDown = useCallback((e, tname) => {
     e.preventDefault();
     const rect = containerRef.current.getBoundingClientRect();
-    setDragging({ tname, ox: e.clientX - rect.left - positions[tname].x, oy: e.clientY - rect.top - positions[tname].y });
-  }, [positions]);
+    setDragging({ tname, ox: e.clientX - rect.left - layout[tname].x, oy: e.clientY - rect.top - layout[tname].y });
+  }, [layout]);
 
   useEffect(() => {
     if (!dragging) return;
@@ -1254,7 +1250,7 @@ function ERDiagram({ schema, schemaVer }) {
   function tblH(tname) { return HEADER_H + (schema[tname]?.cols.length || 0) * COL_ROW_H + TABLE_PAD_B; }
 
   function connPt(tname, colName, prefer) {
-    const pos = positions[tname] || { x: 0, y: 0 };
+    const pos = layout[tname] || { x: 0, y: 0 };
     const tbl = schema[tname];
     if (!tbl) return { x: pos.x, y: pos.y };
     const colIdx = tbl.cols.indexOf(colName);
@@ -1263,8 +1259,8 @@ function ERDiagram({ schema, schemaVer }) {
   }
 
   // Compute SVG canvas size
-  const canvasW = Math.max(900, ...tableNames.map(t => (positions[t]?.x || 0) + TABLE_W + 80));
-  const canvasH = Math.max(600, ...tableNames.map(t => (positions[t]?.y || 0) + tblH(t) + 80));
+  const canvasW = Math.max(900, ...tableNames.map(t => (layout[t]?.x || 0) + TABLE_W + 80));
+  const canvasH = Math.max(600, ...tableNames.map(t => (layout[t]?.y || 0) + tblH(t) + 80));
 
   const fkSet = new Set(relationships.map(r => `${r.fromTable}.${r.fromCol}`));
   const pkSet = new Set(tableNames.map(t => `${t}.id`));
@@ -1281,7 +1277,7 @@ function ERDiagram({ schema, schemaVer }) {
           ))}
         </defs>
         {relationships.map((rel, i) => {
-          const fp = positions[rel.fromTable], tp = positions[rel.toTable];
+          const fp = layout[rel.fromTable], tp = layout[rel.toTable];
           if (!fp || !tp) return null;
           // Decide side based on relative position
           const fromRight = fp.x + TABLE_W / 2 < tp.x + TABLE_W / 2;
@@ -1307,7 +1303,7 @@ function ERDiagram({ schema, schemaVer }) {
       {/* Table boxes */}
       {tableNames.map(tname => {
         const tbl = schema[tname];
-        const pos = positions[tname] || { x: 0, y: 0 };
+        const pos = layout[tname] || { x: 0, y: 0 };
         const relColors = {};
         relationships.filter(r => r.fromTable === tname).forEach(r => { relColors[r.fromCol] = r.color; });
         const isDragging = dragging?.tname === tname;
@@ -1712,29 +1708,30 @@ export default function SQLCodelab() {
   const resultsDrag = useRef(null);
 
   // ── Folder / Workspace system ──
-  const foldersRef = useRef([makeFolder('Default DB', true)]);
-  const [activeFolderId, setActiveFolderId] = useState(() => foldersRef.current[0].id);
+  const [folders, setFolders] = useState(() => [makeFolder('Default DB', true)]);
+  const [activeFolderId, setActiveFolderId] = useState(() => folders[0].id);
   const [folderVer, setFolderVer] = useState(0);
   const [renamingFolderId, setRenamingFolderId] = useState(null);
   const [folderRenameVal, setFolderRenameVal] = useState('');
-  const [expandedFolderIds, setExpandedFolderIds] = useState(() => new Set([foldersRef.current[0].id]));
+  const [expandedFolderIds, setExpandedFolderIds] = useState(() => new Set([folders[0].id]));
   const taRef = useRef(null);
   const hlRef = useRef(null);
   const lnRef = useRef(null);
   const suggListRef = useRef(null);
 
   // ── Active folder / db ──
-  const getActiveFolder = () => foldersRef.current.find(f => f.id === activeFolderId) || foldersRef.current[0];
-  const activeDb = getActiveFolder()?.db;
+  const activeFolder = folders.find(f => f.id === activeFolderId) || folders[0];
+  const activeDb = activeFolder?.db;
+  const schema = activeDb?.tables || {};
 
   // Active editor shorthand
   const activeEditor = editors.find(e => e.id === activeId) || editors[0];
   const sql = activeEditor?.sql || '';
 
-  function updateActive(patch) {
+  const updateActive = useCallback((patch) => {
     setEditors(eds => eds.map(e => e.id === activeId ? { ...e, ...patch } : e));
-  }
-  function setSQL(v) { updateActive({ sql: v }); }
+  }, [activeId]);
+  const setSQL = useCallback((v) => updateActive({ sql: v }), [updateActive]);
 
   // ── Sidebar resize ──
   const startSidebarDrag = useCallback((e) => {
@@ -1774,19 +1771,18 @@ export default function SQLCodelab() {
   useEffect(() => {
     const t=setTimeout(()=>{try{updateActive({lintErrors:lint(sql)});}catch{updateActive({lintErrors:[]});}},400);
     return()=>clearTimeout(t);
-  }, [sql, activeId]);
+  }, [sql, updateActive]);
 
-  const highlighted = useMemo(() => highlight(sql), [sql]);
-  const lineCount = useMemo(() => sql.split('\n').length, [sql]);
+  const highlighted = highlight(sql);
+  const lineCount = sql.split('\n').length;
   const lintErrors = activeEditor?.lintErrors || [];
 
-  const run = useCallback(() => {
+  const run = () => {
     setSortCol(null);
-    const aDb = (foldersRef.current.find(f => f.id === activeFolderId) || foldersRef.current[0])?.db;
-    if (!aDb) return;
-    try{const res=aDb.run(sql);updateActive({results:res,execErr:null});setSchemaVer(v=>v+1);}
+    if (!activeDb) return;
+    try{const res=activeDb.run(sql);updateActive({results:res,execErr:null});setSchemaVer(v=>v+1);}
     catch(e){updateActive({execErr:e.message,results:null});}
-  }, [sql, activeId, activeFolderId]);
+  };
 
   useEffect(() => {
     const h=(e)=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}};
@@ -1794,18 +1790,16 @@ export default function SQLCodelab() {
   }, [run]);
 
   // ── Autocomplete pool ──
-  const suggPool = useMemo(() => {
-    const tables = (foldersRef.current.find(f => f.id === activeFolderId) || foldersRef.current[0])?.db?.tables || {};
-    const kws = [...SQL_KW].map(k => ({ label: k, kind: 'kw' }));
-    const fns = [...SQL_FN].map(f => ({ label: f, kind: 'fn' }));
-    const tbls = Object.keys(tables).map(t => ({ label: t, kind: 'tbl' }));
-    const seen = new Set();
-    const cols = Object.values(tables).flatMap(t =>
-      t.cols.filter(c => { if (seen.has(c)) return false; seen.add(c); return true; })
-            .map(c => ({ label: c, kind: 'col' }))
-    );
-    return [...kws, ...fns, ...tbls, ...cols];
-  }, [schemaVer, activeFolderId, folderVer]);
+  const tables = activeDb?.tables || {};
+  const kws = [...SQL_KW].map(k => ({ label: k, kind: 'kw' }));
+  const fns = [...SQL_FN].map(f => ({ label: f, kind: 'fn' }));
+  const tbls = Object.keys(tables).map(t => ({ label: t, kind: 'tbl' }));
+  const seenCols = new Set();
+  const cols = Object.values(tables).flatMap(t =>
+    t.cols.filter(c => { if (seenCols.has(c)) return false; seenCols.add(c); return true; })
+          .map(c => ({ label: c, kind: 'col' }))
+  );
+  const suggPool = [...kws, ...fns, ...tbls, ...cols];
 
   function computeSuggestions(ta) {
     const pos = ta.selectionStart;
@@ -1849,7 +1843,7 @@ export default function SQLCodelab() {
     setSuggestions([]); setSuggAnchor(null);
   }
 
-  const onKeyDown = useCallback((e) => {
+  const onKeyDown = (e) => {
     // Handle open suggestion list
     if (suggestions.length > 0) {
       if (e.key === 'ArrowDown') {
@@ -1906,14 +1900,12 @@ export default function SQLCodelab() {
       }
       const extraIndent = openCount > closeCount ? '  ' : '';
       const newIndent = currentIndent + extraIndent;
-      const selectedText = sql.slice(s, en);
       const nv = sql.slice(0, s) + '\n' + newIndent + sql.slice(en);
       setSQL(nv);
       requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = s + 1 + newIndent.length; });
     }
     // Smart bracket deletion: delete matching closing bracket when opening bracket is deleted
     const closingMap = { '(': ')', '[': ']', '{': '}' };
-    const reverseMap = { ')': '(', ']': '[', '}': '{' };
     // Helper to find matching closing bracket
     const findMatchingClosing = (text, openPos, openBracket) => {
       const closeBracket = closingMap[openBracket];
@@ -1981,7 +1973,7 @@ export default function SQLCodelab() {
       setSQL(nv);
       requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = s + e.key.length; });
     }
-  }, [sql, suggestions, suggSel, suggAnchor]);
+  };
 
   // ── Multi-editor management ──
   function addEditor() {
@@ -2020,14 +2012,13 @@ export default function SQLCodelab() {
     a.click(); URL.revokeObjectURL(url);
   }
 
-  const schema = activeDb?.tables || {};
   const results = activeEditor?.results;
   const execErr = activeEditor?.execErr;
 
   // ── Folder management ──
   function addFolder() {
-    const f = makeFolder(`Database ${foldersRef.current.length + 1}`, false);
-    foldersRef.current = [...foldersRef.current, f];
+    const f = makeFolder(`Database ${folders.length + 1}`, false);
+    setFolders(prev => [...prev, f]);
     setActiveFolderId(f.id);
     setExpandedFolderIds(s => new Set([...s, f.id]));
     setFolderVer(v => v + 1);
@@ -2035,10 +2026,11 @@ export default function SQLCodelab() {
   }
   function deleteFolder(id, e) {
     e?.stopPropagation();
-    if (foldersRef.current.length <= 1) return;
-    foldersRef.current = foldersRef.current.filter(f => f.id !== id);
+    if (folders.length <= 1) return;
+    const remaining = folders.filter(f => f.id !== id);
+    setFolders(remaining);
     if (activeFolderId === id) {
-      const next = foldersRef.current[0];
+      const next = remaining[0];
       setActiveFolderId(next.id);
     }
     setFolderVer(v => v + 1);
@@ -2062,9 +2054,9 @@ export default function SQLCodelab() {
   }
   function commitFolderRename() {
     if (folderRenameVal.trim()) {
-      foldersRef.current = foldersRef.current.map(f =>
+      setFolders(prev => prev.map(f =>
         f.id === renamingFolderId ? { ...f, name: folderRenameVal.trim() } : f
-      );
+      ));
       setFolderVer(v => v + 1);
     }
     setRenamingFolderId(null);
@@ -2072,7 +2064,7 @@ export default function SQLCodelab() {
   const displayResult = results?.filter(r=>r.kind==='rows').at(-1);
   const messages = results?.filter(r=>r.kind==='msg');
 
-  const sortedResult = useMemo(() => {
+  const sortedResult = (() => {
     if(!displayResult||!sortCol)return displayResult;
     const colIdx=displayResult.cols.indexOf(sortCol);if(colIdx<0)return displayResult;
     const sorted=[...displayResult.rows].sort((a,b)=>{
@@ -2082,9 +2074,9 @@ export default function SQLCodelab() {
       return sortDir==='desc'?-cmp:cmp;
     });
     return{...displayResult,rows:sorted};
-  }, [displayResult,sortCol,sortDir]);
+  })();
 
-  const chartConfig = useMemo(() => sortedResult?getChartConfig(sortedResult.cols,sortedResult.rows):null, [sortedResult]);
+  const chartConfig = sortedResult ? getChartConfig(sortedResult.cols, sortedResult.rows) : null;
 
   const edS = {fontFamily:MONO,fontSize:'13px',lineHeight:'1.65',padding:'12px 16px 12px 60px',tabSize:2,whiteSpace:'pre-wrap',wordBreak:'break-all',textAlign:'left', letterSpacing:'normal'};
 
@@ -2173,7 +2165,7 @@ export default function SQLCodelab() {
                   <span style={{fontSize:11,fontWeight:700,color:MUTED,textTransform:'uppercase',letterSpacing:'0.08em',fontFamily:SANS}}>SQL-CODELAB</span>
                 </div>
 
-                {foldersRef.current.map(folder => {
+                {folders.map(folder => {
                   const isActive = folder.id === activeFolderId;
                   const isExpanded = expandedFolderIds.has(folder.id);
                   const folderTables = Object.entries(folder.db?.tables || {});
@@ -2208,7 +2200,7 @@ export default function SQLCodelab() {
                         <div className="folder-actions" style={{display:'flex',gap:2,opacity:0,transition:'opacity 0.1s',flexShrink:0,marginLeft:2}}>
                           <button title="Rename" onClick={e=>startFolderRename(folder,e)} className="btn-hover"
                             style={{background:'none',border:'none',color:MUTED,cursor:'pointer',fontSize:12,padding:'0 3px',lineHeight:1}}>✎</button>
-                          {foldersRef.current.length > 1 && (
+                          {folders.length > 1 && (
                             <button title="Delete" onClick={e=>deleteFolder(folder.id,e)} className="btn-hover"
                               style={{background:'none',border:'none',color:MUTED,cursor:'pointer',fontSize:11,padding:'0 3px',lineHeight:1}}>✕</button>
                           )}
@@ -2600,7 +2592,7 @@ export default function SQLCodelab() {
           {lintErrors.length?`⚠ ${lintErrors.length} problem${lintErrors.length>1?'s':''}`:'✓ No problems'}
         </span>
         <span style={{padding:'0 10px',display:'flex',alignItems:'center',borderRight:'1px solid rgba(255,255,255,0.15)'}}>
-          {getActiveFolder()?.name}
+          {activeFolder?.name}
         </span>
         <span style={{padding:'0 10px',display:'flex',alignItems:'center',borderRight:'1px solid rgba(255,255,255,0.15)'}}>Tables: {Object.keys(schema).length}</span>
         {sortedResult&&<span style={{padding:'0 10px',display:'flex',alignItems:'center'}}>Last: {sortedResult.rows.length} rows</span>}
