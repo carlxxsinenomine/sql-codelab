@@ -1,32 +1,36 @@
-import { useState } from 'react';
 import {
   COL_TYPES,
   COL_DEFAULTS,
   COL_INDEXES,
   needsLength,
   generateTableSQL,
-  createTableColumn,
-  updateTableColumn,
-  addTableColumn,
-  removeTableColumn,
-  moveTableColumn,
 } from '../../application/useCases/tableBuilder.js';
+import { useAppStore } from '../state/appStoreContext.js';
 import { highlight } from '../highlight.js';
 import { ACCENT, BG, BLUE, BORDER, MONO, MUTED, SANS, SURF, SURF2, TEXT } from '../theme.js';
 
 function TableBuilder({ onRunSQL, onSendToEditor, onCopySQL = () => {} }) {
-  const [tableName, setTableName] = useState('new_table');
-  const [cols, setCols] = useState(() => [createTableColumn(), createTableColumn(), createTableColumn()]);
-  const [ifNotExists, setIfNotExists] = useState(true);
-  const [customDefaults, setCustomDefaults] = useState({});
-  const [previewOpen, setPreviewOpen] = useState(true);
+  const tableName = useAppStore(state => state.tableBuilder.tableName);
+  const cols = useAppStore(state => state.tableBuilder.cols);
+  const ifNotExists = useAppStore(state => state.tableBuilder.ifNotExists);
+  const customDefaults = useAppStore(state => state.tableBuilder.customDefaults);
+  const previewOpen = useAppStore(state => state.tableBuilder.previewOpen);
+
+  const setTableName = useAppStore(state => state.setTableName);
+  const setIfNotExists = useAppStore(state => state.setTableIfNotExists);
+  const togglePreview = useAppStore(state => state.toggleTableBuilderPreview);
+  const updateTableBuilderColumn = useAppStore(state => state.updateTableBuilderColumn);
+  const addTableBuilderColumn = useAppStore(state => state.addTableBuilderColumn);
+  const removeTableBuilderColumn = useAppStore(state => state.removeTableBuilderColumn);
+  const moveTableBuilderColumn = useAppStore(state => state.moveTableBuilderColumn);
+  const setTableBuilderCustomDefault = useAppStore(state => state.setTableBuilderCustomDefault);
 
   function updateCol(id, patch) {
-    setCols(cs => updateTableColumn(cs, id, patch));
+    updateTableBuilderColumn(id, patch);
   }
-  function addCol() { setCols(cs => addTableColumn(cs, createTableColumn())); }
-  function removeCol(id) { setCols(cs => removeTableColumn(cs, id)); }
-  function moveCol(id, dir) { setCols(cs => moveTableColumn(cs, id, dir)); }
+  function addCol() { addTableBuilderColumn(); }
+  function removeCol(id) { removeTableBuilderColumn(id); }
+  function moveCol(id, dir) { moveTableBuilderColumn(id, dir); }
 
   const generatedSQL = generateTableSQL({ tableName, ifNotExists, cols, customDefaults });
 
@@ -59,7 +63,7 @@ function TableBuilder({ onRunSQL, onSendToEditor, onCopySQL = () => {} }) {
           IF NOT EXISTS
         </label>
         <div style={{marginLeft:'auto',display:'flex',gap:6}}>
-          <button onClick={()=>setPreviewOpen(p=>!p)} className="btn-hover"
+          <button onClick={togglePreview} className="btn-hover"
             style={{padding:'4px 10px',background:'transparent',border:`1px solid ${BORDER}`,borderRadius:2,color:MUTED,fontSize:11,fontFamily:SANS,cursor:'pointer'}}>
             {previewOpen ? 'Hide SQL' : 'Show SQL'}
           </button>
@@ -145,7 +149,7 @@ function TableBuilder({ onRunSQL, onSendToEditor, onCopySQL = () => {} }) {
                         <span style={{position:'absolute',right:6,top:'50%',transform:'translateY(-50%)',color:MUTED,fontSize:9,pointerEvents:'none'}}>▾</span>
                       </div>
                       {col.defaultVal==='Custom...'&&(
-                        <input value={customDefaults[col.id]||''} onChange={e=>setCustomDefaults(d=>({...d,[col.id]:e.target.value}))}
+                        <input value={customDefaults[col.id]||''} onChange={e=>setTableBuilderCustomDefault(col.id, e.target.value)}
                           style={{...inputStyle,fontSize:10}} placeholder="value" spellCheck={false}/>
                       )}
                     </div>

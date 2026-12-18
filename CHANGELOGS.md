@@ -2,6 +2,24 @@
 
 Record a dated entry for every change set, including documentation-only updates. Keep previous entries and record actual verification results.
 
+## 2026-12-18 - State management Phase 3: Feature-tab state, reload coverage, and documentation
+
+### Changes
+
+* Migrated `TableBuilder.jsx` to store selectors/actions for table name, columns, `IF NOT EXISTS`, custom defaults, and SQL preview visibility.
+* Migrated `PracticeTab.jsx` to store selectors/actions for the selected problem, SQL, execution result/error, check result, hints, solution visibility, completed problems, and mobile list visibility while keeping autocomplete interaction state local.
+* Migrated `ERDiagram.jsx` table positions into the store so dragged layout persists across reloads while in-progress dragging remains ephemeral local state.
+* Extended `src/test/App.statePersistence.test.jsx` with browser-reload persistence coverage for Table Builder, Practice progress/SQL/feedback, and ER Diagram positions.
+* Updated `README.md` to document Zustand state management, browser-reload persistence behavior and ephemeral exceptions, the `src/presentation/state/` structure, persistence ports/adapters, technology stack, and architecture.
+
+### Verification
+
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (27 test files, 119 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `npm run preview` smoke check; `GET http://127.0.0.1:4173/sql-codelab/` returned HTTP 200.
+* Passed: `git diff --check` and `git diff --cached --check`.
+
 ## 2026-12-18 - State management Phase 2: Wire app-level state into Zustand
 
 ### Changes

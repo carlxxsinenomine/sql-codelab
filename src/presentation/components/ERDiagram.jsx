@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildRelationships, describeColumnType } from '../../application/useCases/schema.js';
+import { useAppStore } from '../state/appStoreContext.js';
 import { ACCENT, AMBER, BG, BORDER, MONO, MUTED, SANS, SURF, SURF2, TEXT } from '../theme.js';
 
 const TABLE_W = 230;
@@ -9,7 +10,8 @@ const TABLE_PAD_B = 8;
 
 function ERDiagram({ schema, schemaVer }) {
   const tableNames = Object.keys(schema);
-  const [positions, setPositions] = useState({});
+  const positions = useAppStore(state => state.erDiagram.positions);
+  const setTablePosition = useAppStore(state => state.setTablePosition);
   const [dragging, setDragging] = useState(null); // { tname, ox, oy }
   const containerRef = useRef(null);
   const relationships = useMemo(() => {
@@ -42,13 +44,13 @@ function ERDiagram({ schema, schemaVer }) {
       if (!rect) return;
       const x = Math.max(0, e.clientX - rect.left - dragging.ox);
       const y = Math.max(0, e.clientY - rect.top - dragging.oy);
-      setPositions(p => ({ ...p, [dragging.tname]: { x, y } }));
+      setTablePosition(dragging.tname, { x, y });
     };
     const onUp = () => setDragging(null);
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
     return () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
-  }, [dragging]);
+  }, [dragging, setTablePosition]);
 
   function tblH(tname) { return HEADER_H + (schema[tname]?.cols.length || 0) * COL_ROW_H + TABLE_PAD_B; }
 
