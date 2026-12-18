@@ -2,6 +2,19 @@
 
 Record a dated entry for every change set, including documentation-only updates. Keep previous entries and record actual verification results.
 
+## 2026-12-18 - Repository hygiene: ignore local opencode.json config
+
+### Changes
+
+* Added `opencode.json` to `.gitignore` so local agent configuration stays untracked.
+* Updated `PROGRESS.md` to record the repository hygiene follow-up and verification.
+
+### Verification
+
+* Passed: `git check-ignore -v opencode.json` confirms the file is ignored.
+* Passed: `git diff --check` and `git diff --cached --check`.
+* Application checks: not run; this change only updates `.gitignore` and tracking documentation.
+
 ## 2026-12-18 - Phase 5: Regression tests, documentation refresh, and final verification
 
 ### Changes

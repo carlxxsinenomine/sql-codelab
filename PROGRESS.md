@@ -17,6 +17,7 @@ Update this document and `CHANGELOGS.md` with every change set. Record completed
 | 3 | Extract pure domain layer with unit tests and regression coverage. | Lint, tests, build, and smoke checks pass with unchanged UI behavior. | Complete |
 | 4 | Add application use cases, infrastructure adapters, and split presentation components. | Lint, tests, build, and manual smoke checks pass. | Complete |
 | 5 | Add remaining regression tests, update README/tracking docs, and run final verification. | All checks pass and are recorded. | Complete |
+| 6 | Ignore local `opencode.json` configuration in Git. | `.gitignore` includes the entry, `opencode.json` is ignored, and only task files are committed and pushed. | Complete |
 
 ## Completed work
 
@@ -25,6 +26,7 @@ Update this document and `CHANGELOGS.md` with every change set. Record completed
 * Phase 3: extracted SQL tokenizer, keywords, parser, database engine, linter, content data, relationship/type helpers, chart/sort helpers, and table-builder SQL generation into `src/domain/`; moved highlighting and theme tokens into `src/presentation/`; added 33 unit tests.
 * Phase 4: added application use cases and ports, infrastructure database/clipboard/file-export adapters, shared presentation hooks and split components, and a thin `src/App.jsx` composition root; fixed inactive-tab rename and cleared the remaining lint warning; added 12 use-case/adapter test files and 11 app integration tests.
 * Phase 5: added 8 editor/workspace interaction regression tests, refreshed `README.md` for current features and architecture, reconciled `AGENTS.md` testing guidance, and completed final verification.
+* Phase 6: added `opencode.json` to `.gitignore` and confirmed the local config remains untracked.
 
 ## Verification
 
@@ -64,6 +66,12 @@ Update this document and `CHANGELOGS.md` with every change set. Record completed
 * Passed: `npm run build` (Vite production build succeeded).
 * Passed: `npm run preview` smoke check; `GET http://127.0.0.1:4173/sql-codelab/` returned HTTP 200.
 * Passed: `git diff --check` and `git diff --cached --check`.
+
+### Phase 6
+
+* Passed: `git check-ignore -v opencode.json` confirms `opencode.json` is ignored.
+* Passed: `git diff --check` and `git diff --cached --check`.
+* Application checks: not run; only `.gitignore` and tracking documentation changed.
 
 ## Remaining work
 

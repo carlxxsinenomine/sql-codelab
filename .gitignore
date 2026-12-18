@@ -24,3 +24,6 @@ coverage
 *.sln
 *.sw?
 *node_modules
+
+# Local tooling config
+opencode.json
