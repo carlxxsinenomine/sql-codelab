@@ -15,6 +15,12 @@ function createInMemoryDatabase({ seeded = true } = {}) {
     reset() {
       database.seed();
     },
+    serialize() {
+      return database.exportTables();
+    },
+    restore(tables) {
+      database.importTables(tables);
+    },
   };
 }
 

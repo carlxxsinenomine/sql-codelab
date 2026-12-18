@@ -4,78 +4,55 @@ Update this document and `CHANGELOGS.md` with every change set. Record completed
 
 ## Current task
 
-* Task: implement the SQL Codelab agent standards, test tooling, and Clean Architecture refactor.
+* Task: add full-app Zustand state management with browser-reload persistence.
 * Last updated: 2026-12-18.
-* Task branch: `chore/agent-standards-and-clean-architecture`.
+* Task branch: `feat/state-management-zustand`.
 
 ## Phased plan
 
 | Phase | Scope | Completion criteria | Status |
 | --- | --- | --- | --- |
-| 1 | Create `AGENTS.md`, `CHANGELOGS.md`, and `PROGRESS.md`. | Review Markdown, pass whitespace checks, verify only the three documents are staged, record docs-only checks. | Complete |
-| 2 | Add test/verification tooling and baseline smoke test. | `npm run lint`, `npm run test:run`, and `npm run build` pass. | Complete |
-| 3 | Extract pure domain layer with unit tests and regression coverage. | Lint, tests, build, and smoke checks pass with unchanged UI behavior. | Complete |
-| 4 | Add application use cases, infrastructure adapters, and split presentation components. | Lint, tests, build, and manual smoke checks pass. | Complete |
-| 5 | Add remaining regression tests, update README/tracking docs, and run final verification. | All checks pass and are recorded. | Complete |
-| 6 | Ignore local `opencode.json` configuration in Git. | `.gitignore` includes the entry, `opencode.json` is ignored, and only task files are committed and pushed. | Complete |
+| 1 | Create Zustand store foundation, persistence serialization/gateway, and database snapshot support with unit tests. | Store, persistence, and database snapshot tests pass; existing app remains runnable; lint, tests, and build pass. | Complete |
+| 2 | Wire `App.jsx`, layout hooks, editor/workspace state, results, cookbook, and shared UI to store selectors/actions; add integration and reload-persistence tests. | Existing integration behavior is preserved and persistence works across remounts; lint, tests, and build pass. | Complete |
+| 3 | Move Table Builder, Practice, and ER Diagram state into the store; update README and tracking docs; run final verification. | Feature state persists across reloads; full lint/test/build/preview checks pass; documentation is current. | Complete |
 
 ## Completed work
 
-* Phase 1: created `AGENTS.md`, `CHANGELOGS.md`, and `PROGRESS.md` with the mandatory workflow, Clean Architecture and testing standards, repository context, and the phased implementation plan.
-* Phase 2: added Vitest/React Testing Library/jsdom tooling, test setup and smoke test, ESLint test globals, coverage ignore entry, and resolved pre-existing lint errors in `src/App.jsx`.
-* Phase 3: extracted SQL tokenizer, keywords, parser, database engine, linter, content data, relationship/type helpers, chart/sort helpers, and table-builder SQL generation into `src/domain/`; moved highlighting and theme tokens into `src/presentation/`; added 33 unit tests.
-* Phase 4: added application use cases and ports, infrastructure database/clipboard/file-export adapters, shared presentation hooks and split components, and a thin `src/App.jsx` composition root; fixed inactive-tab rename and cleared the remaining lint warning; added 12 use-case/adapter test files and 11 app integration tests.
-* Phase 5: added 8 editor/workspace interaction regression tests, refreshed `README.md` for current features and architecture, reconciled `AGENTS.md` testing guidance, and completed final verification.
-* Phase 6: added `opencode.json` to `.gitignore` and confirmed the local config remains untracked.
+* Phase 1: installed `zustand`; added the app store factory, selectors, actions, persistence serializer, store context/provider, `localStorage` gateway, database snapshot export/import support, port contract docs, and unit tests.
+* Phase 2: wired `src/App.jsx` and resizable-panel hooks to the store; migrated editor/workspace/results/cookbook/layout/shared UI state; added reload-persistence integration tests and test storage cleanup.
+* Phase 3: migrated Table Builder, Practice, and ER Diagram state to the store; added feature reload-persistence tests; documented Zustand state management, persistence behavior, structure, stack, and architecture in `README.md`.
 
 ## Verification
 
-### Phase 1
+### Phase 3
 
-* Passed: Markdown review for workflow, Clean Architecture, testing, and repository-context accuracy.
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (27 test files, 119 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `npm run preview` smoke check; `GET http://127.0.0.1:4173/sql-codelab/` returned HTTP 200.
 * Passed: `git diff --check` and `git diff --cached --check`.
-* Passed: staged-file scope review; only `AGENTS.md`, `CHANGELOGS.md`, and `PROGRESS.md` are included.
-* Application checks: not run; this phase changes documentation only.
 
 ### Phase 2
 
-* Passed: `npm run test:run` (1 test file, 2 tests passed).
-* Passed: `npm run build` (Vite production build succeeded).
-* Passed: `npm run lint` (0 errors; 1 exhaustive-deps warning for `run` in the keydown effect remains).
-* Passed: `git diff --check` and `git diff --cached --check`.
-
-### Phase 3
-
-* Passed: `npm run test:run` (10 test files, 35 tests passed).
-* Passed: `npm run lint` (0 errors; 1 exhaustive-deps warning for `run` in the keydown effect remains).
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (27 test files, 116 tests passed).
 * Passed: `npm run build` (Vite production build succeeded).
 * Passed: `git diff --check` and `git diff --cached --check`.
 
-### Phase 4
+### Phase 1
 
 * Passed: `npm run lint` (0 errors, 0 warnings).
-* Passed: `npm run test:run` (23 test files, 90 tests passed).
+* Passed: `npm run test:run` (26 test files, 113 tests passed).
 * Passed: `npm run build` (Vite production build succeeded).
-* Passed: `npm run preview` smoke check; `GET http://127.0.0.1:4173/sql-codelab/` returned HTTP 200.
 * Passed: `git diff --check` and `git diff --cached --check`.
 
-### Phase 5
+### Previous task (complete)
 
-* Passed: `npm run lint` (0 errors, 0 warnings).
-* Passed: `npm run test:run` (24 test files, 98 tests passed).
-* Passed: `npm run build` (Vite production build succeeded).
-* Passed: `npm run preview` smoke check; `GET http://127.0.0.1:4173/sql-codelab/` returned HTTP 200.
-* Passed: `git diff --check` and `git diff --cached --check`.
-
-### Phase 6
-
-* Passed: `git check-ignore -v opencode.json` confirms `opencode.json` is ignored.
-* Passed: `git diff --check` and `git diff --cached --check`.
-* Application checks: not run; only `.gitignore` and tracking documentation changed.
+* The agent standards, test tooling, Clean Architecture refactor, regression tests, documentation refresh, and local `opencode.json` ignore work were completed and pushed on `chore/agent-standards-and-clean-architecture` at commit `2c2952b`.
 
 ## Remaining work
 
-* None; all planned phases are complete.
+* None for this task; the verified task branch is ready for review and merge.
 
 ## Blockers
 
@@ -83,4 +60,4 @@ Update this document and `CHANGELOGS.md` with every change set. Record completed
 
 ## Next steps
 
-* Task branch `chore/agent-standards-and-clean-architecture` is ready for review; merge to the default branch only when requested.
+* Review and merge `feat/state-management-zustand` when ready; per repository policy the task branch was not merged automatically.

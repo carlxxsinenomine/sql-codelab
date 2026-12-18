@@ -1,63 +1,55 @@
-import { useState } from 'react';
 import { PRACTICE_PROBLEMS } from '../../application/content.js';
-import { checkPracticeAnswer } from '../../application/useCases/practice.js';
-import { executePracticeQuery } from '../../application/useCases/executeQuery.js';
 import { buildAutocompletePool } from '../../application/useCases/autocomplete.js';
+import { useAppStore } from '../state/appStoreContext.js';
 import { highlight } from '../highlight.js';
 import { useCodeEditor } from '../hooks/useCodeEditor.js';
 import { SqlCodeEditor } from './SqlCodeEditor.jsx';
 import { ACCENT, AMBER, BG, BLUE, BORDER, GREEN, MONO, MUTED, RED, SANS, SURF, SURF2, TEXT } from '../theme.js';
 
 function PracticeTab({ activeDb, isMobile }) {
-  const [selectedId, setSelectedId] = useState(PRACTICE_PROBLEMS[0].id);
-  const [userSql, setUserSql] = useState('-- Write your SQL here\n\n');
-  const [result, setResult]     = useState(null);
-  const [execError, setExecError] = useState(null);
-  const [checkResult, setCheckResult] = useState(null);
-  const [showHint, setShowHint]       = useState(false);
-  const [showSolution, setShowSolution] = useState(false);
-  const [completed, setCompleted] = useState(new Set());
-  const [listOpen, setListOpen]   = useState(true);
+  const selectedId = useAppStore(state => state.practice.selectedId);
+  const userSql = useAppStore(state => state.practice.userSql);
+  const result = useAppStore(state => state.practice.result);
+  const execError = useAppStore(state => state.practice.execError);
+  const checkResult = useAppStore(state => state.practice.checkResult);
+  const showHint = useAppStore(state => state.practice.showHint);
+  const showSolution = useAppStore(state => state.practice.showSolution);
+  const completed = useAppStore(state => state.practice.completed);
+  const listOpen = useAppStore(state => state.practice.listOpen);
+
+  const selectPracticeProblem = useAppStore(state => state.selectPracticeProblem);
+  const setPracticeSql = useAppStore(state => state.setPracticeSql);
+  const clearPracticeSql = useAppStore(state => state.clearPracticeSql);
+  const runPracticeQuery = useAppStore(state => state.runPracticeQuery);
+  const checkPracticeAnswer = useAppStore(state => state.checkPracticeAnswer);
+  const togglePracticeHint = useAppStore(state => state.togglePracticeHint);
+  const togglePracticeSolution = useAppStore(state => state.togglePracticeSolution);
+  const setPracticeListOpen = useAppStore(state => state.setPracticeListOpen);
+  const usePracticeSolution = useAppStore(state => state.usePracticeSolution);
 
   const problem = PRACTICE_PROBLEMS.find(p => p.id === selectedId);
   const suggestionPool = buildAutocompletePool(activeDb?.getTables?.() || {});
   const editor = useCodeEditor({
     value: userSql,
-    onChange: setUserSql,
+    onChange: setPracticeSql,
     suggestionPool,
     onRun: runQuery,
   });
 
   function runQuery() {
     editor.clearSuggestions();
-    const outcome = executePracticeQuery(activeDb, userSql);
-    if (outcome.ok) {
-      setResult(outcome.result);
-      setExecError(null);
-      setCheckResult(null);
-    } else {
-      setExecError(outcome.error);
-      setResult(null);
-    }
+    runPracticeQuery();
   }
 
   // Reset when switching problems
   function selectProblem(id) {
     if (id === selectedId) return;
-    setSelectedId(id);
-    setUserSql('-- Write your SQL here\n\n');
-    setResult(null);
-    setExecError(null);
-    setCheckResult(null);
-    setShowHint(false);
-    setShowSolution(false);
+    selectPracticeProblem(id);
     editor.clearSuggestions();
   }
 
   const checkAnswer = () => {
-    const cr = checkPracticeAnswer(problem, result);
-    setCheckResult(cr);
-    if (cr.ok) setCompleted(c => new Set([...c, selectedId]));
+    checkPracticeAnswer();
   };
 
   const diffColor = d => d === 'Hard' ? RED : d === 'Medium' ? AMBER : GREEN;
@@ -73,11 +65,11 @@ function PracticeTab({ activeDb, isMobile }) {
             <span style={{fontSize:10,fontWeight:700,letterSpacing:'0.1em',color:MUTED,textTransform:'uppercase',fontFamily:SANS}}>
               Problems &nbsp;<span style={{color:GREEN}}>{completed.size}/{PRACTICE_PROBLEMS.length}</span>
             </span>
-            {isMobile && <button onClick={()=>setListOpen(false)} style={{background:'transparent',border:'none',color:MUTED,cursor:'pointer',fontSize:13}}>✕</button>}
+            {isMobile && <button onClick={()=>setPracticeListOpen(false)} style={{background:'transparent',border:'none',color:MUTED,cursor:'pointer',fontSize:13}}>✕</button>}
           </div>
           <div style={{overflowY:'auto',flex:1}}>
             {PRACTICE_PROBLEMS.map((p, i) => (
-              <div key={p.id} onClick={()=>{ selectProblem(p.id); if(isMobile)setListOpen(false); }}
+              <div key={p.id} onClick={()=>{ selectProblem(p.id); if(isMobile)setPracticeListOpen(false); }}
                 className="schema-row"
                 style={{padding:'9px 12px',cursor:'pointer',borderLeft:`2px solid ${selectedId===p.id?ACCENT:'transparent'}`,background:selectedId===p.id?`${ACCENT}15`:'transparent',transition:'background 0.1s',borderBottom:`1px solid ${BORDER}22`}}>
                 <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:3}}>
@@ -100,7 +92,7 @@ function PracticeTab({ activeDb, isMobile }) {
         {/* Problem Header bar */}
         <div style={{padding:'0 16px',height:35,display:'flex',alignItems:'center',gap:8,borderBottom:`1px solid ${BORDER}`,background:SURF,flexShrink:0,flexWrap:'wrap'}}>
           {isMobile && !listOpen && (
-            <button onClick={()=>setListOpen(true)} className="btn-hover"
+            <button onClick={()=>setPracticeListOpen(true)} className="btn-hover"
               style={{padding:'3px 8px',background:'transparent',border:`1px solid ${BORDER}`,borderRadius:2,color:MUTED,fontSize:11,fontFamily:SANS,cursor:'pointer'}}>
               Problems
             </button>
@@ -142,7 +134,7 @@ function PracticeTab({ activeDb, isMobile }) {
               <span style={{fontSize:10,color:MUTED,fontFamily:MONO,marginLeft:4}}>{lineCount} lines</span>
               <div style={{marginLeft:'auto',display:'flex',gap:6,alignItems:'center'}}>
                 <span style={{fontSize:10,color:MUTED,fontFamily:MONO}}>Ctrl+Enter to run</span>
-                <button onClick={()=>{ setUserSql('-- Write your SQL here\n\n'); editor.clearSuggestions(); }} className="btn-hover"
+                <button onClick={()=>{ clearPracticeSql(); editor.clearSuggestions(); }} className="btn-hover"
                   style={{padding:'3px 9px',background:'transparent',border:`1px solid ${BORDER}`,borderRadius:2,color:MUTED,fontSize:11,fontFamily:SANS,cursor:'pointer'}}>Clear</button>
                 <button onClick={runQuery} className="btn-hover"
                   style={{padding:'3px 12px',background:BLUE,color:'#fff',border:'none',borderRadius:2,fontWeight:600,fontSize:11,fontFamily:SANS,cursor:'pointer'}}>&#9654; Run</button>
@@ -154,7 +146,7 @@ function PracticeTab({ activeDb, isMobile }) {
             {/* Code Editor area */}
             <SqlCodeEditor
               value={userSql}
-              onChange={setUserSql}
+              onChange={setPracticeSql}
               editor={editor}
               style={{flex:1,minHeight:isMobile?110:0}}
             />
@@ -212,7 +204,7 @@ function PracticeTab({ activeDb, isMobile }) {
 
             {/* Hint */}
             <div style={{borderBottom:`1px solid ${BORDER}`,flexShrink:0}}>
-              <button onClick={()=>setShowHint(h=>!h)} className="btn-hover"
+              <button onClick={togglePracticeHint} className="btn-hover"
                 style={{width:'100%',padding:'8px 14px',background:'transparent',border:'none',display:'flex',alignItems:'center',gap:8,cursor:'pointer',textAlign:'left'}}>
                 <span style={{fontSize:12,color:MUTED}}>{showHint?'▾':'▸'}</span>
                 <span style={{fontSize:11,fontWeight:700,color:AMBER,fontFamily:SANS}}>Hint</span>
@@ -226,7 +218,7 @@ function PracticeTab({ activeDb, isMobile }) {
 
             {/* Solution */}
             <div style={{borderBottom:`1px solid ${BORDER}`,flexShrink:0}}>
-              <button onClick={()=>setShowSolution(s=>!s)} className="btn-hover"
+              <button onClick={togglePracticeSolution} className="btn-hover"
                 style={{width:'100%',padding:'8px 14px',background:'transparent',border:'none',display:'flex',alignItems:'center',gap:8,cursor:'pointer',textAlign:'left'}}>
                 <span style={{fontSize:12,color:MUTED}}>{showSolution?'▾':'▸'}</span>
                 <span style={{fontSize:11,fontWeight:700,color:MUTED,fontFamily:SANS}}>Show Solution</span>
@@ -234,7 +226,7 @@ function PracticeTab({ activeDb, isMobile }) {
               {showSolution && (
                 <div style={{borderTop:`1px solid ${BORDER}22`}}>
                   <div style={{padding:'4px 8px',display:'flex',justifyContent:'flex-end'}}>
-                    <button onClick={()=>setUserSql(problem.solutionSql)} className="btn-hover"
+                    <button onClick={usePracticeSolution} className="btn-hover"
                       style={{padding:'2px 8px',background:'transparent',border:`1px solid ${BORDER}`,borderRadius:2,color:MUTED,fontSize:10,fontFamily:SANS,cursor:'pointer'}}>Use in Editor</button>
                   </div>
                   <pre style={{margin:0,padding:'4px 12px 12px',background:BG,fontSize:10,fontFamily:MONO,lineHeight:'1.65',overflowX:'auto',color:TEXT,textAlign:'left'}} dangerouslySetInnerHTML={{__html:highlight(problem.solutionSql)}}/>

@@ -91,6 +91,13 @@ SQL Codelab lets users write, execute, and learn SQL entirely in the browser. It
 ### Export
 - Export the active editor content as a `.sql` file
 
+### State Management & Persistence
+- Full-app client state is centralized in a Zustand store (`src/presentation/state/`)
+- Best-effort browser-reload persistence via `localStorage` under the key `sql-codelab:state`
+- Persists editor tabs and SQL, results and lint state, active tab/editor/folder, workspace folders with per-folder database table snapshots, expanded sidebar items, layout sizes/visibility, cookbook category, result view/sorting, Practice progress and answer state, Table Builder state, and ER Diagram table positions
+- Ephemeral interaction state (in-progress rename values, the transient "Copied" snippet marker, and autocomplete/drag-in-progress state) stays local and is not persisted
+- Malformed or incompatible persisted snapshots fall back to safe defaults, and storage failures never block app interactions
+
 ### User Interface
 - Dark VS Code-style theme optimized for long coding sessions
 - Responsive layout with resizable panels and mobile-friendly tabs
@@ -130,15 +137,16 @@ sql-codelab/
 │   │   ├── schema/          Relationship detection and column type inference
 │   │   └── tableBuilder.js  CREATE TABLE SQL generation
 │   ├── application/         Use cases and inner-boundary contracts
-│   │   ├── ports.js         Database, clipboard, and file-export port contracts
+│   │   ├── ports.js         Database, clipboard, file-export, and state-persistence port contracts
 │   │   ├── content.js       Content re-exports
 │   │   └── useCases/        Query execution, linting, autocomplete, tabs, workspace, etc.
 │   ├── infrastructure/      Concrete browser and database adapters
-│   │   ├── database/        In-memory database factory
-│   │   └── browser/         Clipboard and `.sql` file-export gateways
-│   ├── presentation/        React UI, hooks, highlighting, and theme tokens
+│   │   ├── database/        In-memory database factory with snapshot support
+│   │   └── browser/         Clipboard, `.sql` export, and `localStorage` persistence gateways
+│   ├── presentation/        React UI, hooks, state, highlighting, and theme tokens
 │   │   ├── components/      Header, sidebar, editor, results, tabs, and feature views
 │   │   ├── hooks/           Shared editor, mobile, and resizable-panel hooks
+│   │   ├── state/           Zustand app store, persistence serializer, context/provider
 │   │   ├── highlight.js     SQL syntax highlighter
 │   │   └── theme.js         Theme constants
 │   └── test/                Shared test setup and app-level integration tests
@@ -157,6 +165,7 @@ sql-codelab/
 
 - React 19: UI framework
 - Vite 8: Build tool and development server
+- Zustand: Client state management with vanilla-store factory and React context integration
 - Recharts: Chart visualization library
 - JavaScript: Core language (ES2020+)
 - Vitest, React Testing Library, and jsdom: Automated testing
@@ -228,9 +237,15 @@ The suite includes domain unit tests alongside modules, application use-case and
 SQL Codelab follows Clean Architecture with dependencies pointing inward:
 
 - **Domain (`src/domain/`)** — pure SQL language and business rules: tokenizer, parser, in-memory database engine, linter, content data, result helpers, relationship detection, and table-builder SQL generation. No React, browser, or chart-library dependencies.
-- **Application (`src/application/`)** — use cases and port contracts for query execution, linting, autocomplete, editor tabs, workspace folders, practice checking, schema helpers, table-builder actions, and result preparation.
-- **Infrastructure (`src/infrastructure/`)** — concrete adapters for the in-memory database factory, clipboard access, and `.sql` downloads. Browser globals are injectable for deterministic tests.
-- **Presentation (`src/presentation/`)** — React components, hooks, syntax highlighting, and theme constants. Components render state and invoke application use cases/ports; `src/App.jsx` is the composition root.
+- **Application (`src/application/`)** — use cases and port contracts for query execution, linting, autocomplete, editor tabs, workspace folders, practice checking, schema helpers, table-builder actions, result preparation, and state persistence. Domain and application code do not depend on Zustand or React.
+- **Infrastructure (`src/infrastructure/`)** — concrete adapters for the in-memory database factory (including snapshot export/import), clipboard access, `.sql` downloads, and `localStorage` state persistence. Browser globals are injectable for deterministic tests.
+- **Presentation (`src/presentation/`)** — React components, hooks, syntax highlighting, theme constants, and the Zustand app store in `src/presentation/state/`. Components select state and invoke store actions, which delegate to application use cases and injected adapters. `src/App.jsx` is the composition root that creates the store and wires all adapters into the UI.
+
+### State and Persistence
+
+The store factory in `src/presentation/state/createAppStore.js` owns workspace folders/databases, editor tabs, results and lint state, active tab/editor/folder, layout sizes, cookbook category, shared UI state, Practice state, Table Builder state, and ER Diagram positions. It is created once per app mount and provided through `AppStoreProvider`; components use `useAppStore(selector)` to subscribe to slices and call actions.
+
+On each store update, `serializePersistedState` builds a JSON-safe snapshot: `Set` values become arrays, each workspace database is reduced to a table snapshot via its adapter, and ephemeral UI state is omitted. `createLocalStorageGateway` saves the snapshot best-effort to `localStorage` (`sql-codelab:state`). On startup, the store restores valid snapshots, rebuilds in-memory databases from their table snapshots, and falls back to defaults when persisted data is missing, malformed, or blocked.
 
 ## Core Components
 
@@ -273,8 +288,8 @@ Real-time SQL validation checking for:
 - Smart bracket handling prevents double-closing and enables seamless navigation
 - Auto-indentation respects bracket nesting depth
 - The suggestions dropdown auto-positions to avoid overflow
-- All operations are performed in-memory with no backend required
-- Unit tests live alongside modules; shared test setup and app integration tests live under `src/test/`
+- All operations are performed in-memory with no backend required; Zustand state persistence uses browser `localStorage` only
+- Unit tests live alongside modules; shared test setup and app integration/reload-persistence tests live under `src/test/`
 
 ## Browser Compatibility
 

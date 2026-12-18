@@ -2,6 +2,60 @@
 
 Record a dated entry for every change set, including documentation-only updates. Keep previous entries and record actual verification results.
 
+## 2026-12-18 - State management Phase 3: Feature-tab state, reload coverage, and documentation
+
+### Changes
+
+* Migrated `TableBuilder.jsx` to store selectors/actions for table name, columns, `IF NOT EXISTS`, custom defaults, and SQL preview visibility.
+* Migrated `PracticeTab.jsx` to store selectors/actions for the selected problem, SQL, execution result/error, check result, hints, solution visibility, completed problems, and mobile list visibility while keeping autocomplete interaction state local.
+* Migrated `ERDiagram.jsx` table positions into the store so dragged layout persists across reloads while in-progress dragging remains ephemeral local state.
+* Extended `src/test/App.statePersistence.test.jsx` with browser-reload persistence coverage for Table Builder, Practice progress/SQL/feedback, and ER Diagram positions.
+* Updated `README.md` to document Zustand state management, browser-reload persistence behavior and ephemeral exceptions, the `src/presentation/state/` structure, persistence ports/adapters, technology stack, and architecture.
+
+### Verification
+
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (27 test files, 119 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `npm run preview` smoke check; `GET http://127.0.0.1:4173/sql-codelab/` returned HTTP 200.
+* Passed: `git diff --check` and `git diff --cached --check`.
+
+## 2026-12-18 - State management Phase 2: Wire app-level state into Zustand
+
+### Changes
+
+* Rewired `src/App.jsx` into a composition root that creates the Zustand store with the in-memory database, clipboard, file-export, and `localStorage` persistence adapters, then provides it through `AppStoreProvider`.
+* Migrated active tab, editor tabs and active SQL, results/lint state, workspace folders/databases, cookbook category/sidebar state, results view/sorting, clipboard snippet feedback, and shared UI state to store selectors and actions.
+* Updated `useSidebarResize` and `useResultsResize` to read and update persisted layout dimensions through the store.
+* Added a store `copyText` action for Table Builder clipboard use and kept feature-tab local state unchanged for the next phase.
+* Added `src/test/App.statePersistence.test.jsx` covering browser-reload restoration of editor tabs/SQL/results visibility, active app tab/sidebar/cookbook category, workspace folders, and modified database contents.
+* Updated `src/test/setup.js` to clear `localStorage` between tests.
+
+### Verification
+
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (27 test files, 116 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `git diff --check` and `git diff --cached --check`.
+
+## 2026-12-18 - State management Phase 1: Zustand store foundation and persistence adapters
+
+### Changes
+
+* Installed `zustand` and added a framework-independent store factory in `src/presentation/state/createAppStore.js` with centralized state, selectors, actions, hydration, and persistence subscription.
+* Added JSON-safe state serialization in `src/presentation/state/persistence.js`, converting `Set` values to arrays and workspace database adapters to table snapshots while omitting ephemeral rename/copy feedback state.
+* Added `src/presentation/state/appStoreContext.js` and `src/presentation/state/AppStoreProvider.jsx` so components can consume the store through injected context.
+* Added database snapshot support (`exportTables`/`importTables` in the domain engine and `serialize`/`restore` on the in-memory database adapter) and documented the `StatePersistencePort` contract in `src/application/ports.js`.
+* Added a best-effort `localStorage` persistence gateway in `src/infrastructure/browser/localStorageGateway.js` with injectable storage/key and graceful failure handling.
+* Added unit tests for store actions, selectors, serialization/restoration, malformed-state fallback, database snapshots, and the storage gateway.
+
+### Verification
+
+* Passed: `npm run lint` (0 errors, 0 warnings).
+* Passed: `npm run test:run` (26 test files, 113 tests passed).
+* Passed: `npm run build` (Vite production build succeeded).
+* Passed: `git diff --check` and `git diff --cached --check`.
+
 ## 2026-12-18 - Repository hygiene: ignore local opencode.json config
 
 ### Changes
