@@ -2,6 +2,22 @@
 
 Record a dated entry for every change set, including documentation-only updates. Keep previous entries and record actual verification results.
 
+## 2026-12-18 - State management Phase 4: GitHub Pages deployment
+
+### Changes
+
+* Ran `npm run deploy` from `feat/state-management-zustand`, which rebuilt the app and published `dist/` to the `gh-pages` branch.
+* GitHub Pages now serves the updated bundle at `https://carlxxsinenomine.github.io/sql-codelab/`.
+* Added the live site link to `README.md` and recorded the deployment in tracking documentation.
+
+### Verification
+
+* Passed: `npm run deploy` (`predeploy` build succeeded; `gh-pages -d dist` published).
+* Passed: `git ls-remote --heads origin gh-pages` shows the updated `gh-pages` commit `5b830ae`.
+* Passed: live site `GET https://carlxxsinenomine.github.io/sql-codelab/` returned HTTP 200 and referenced the new bundle `assets/index-BJudtnxn.js`.
+* Passed: `git diff --check` and `git diff --cached --check`.
+* Application checks: lint and tests were not rerun for this docs-only tracking update; Phase 3 checks passed on the same app code, and the `predeploy` build succeeded.
+
 ## 2026-12-18 - State management Phase 3: Feature-tab state, reload coverage, and documentation
 
 ### Changes

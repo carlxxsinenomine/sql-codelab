@@ -1,5 +1,7 @@
 # SQL Codelab
 
+**Live site:** https://carlxxsinenomine.github.io/sql-codelab/
+
 SQL Codelab is an interactive SQL learning and practice platform built with React and Vite. It provides a full-featured SQL editor with syntax highlighting, autocomplete, a built-in in-memory database engine, a visual table builder, an ER diagram, practice exercises, and a cookbook of SQL examples.
 
 ## Overview
